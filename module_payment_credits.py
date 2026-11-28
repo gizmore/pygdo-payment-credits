@@ -18,9 +18,14 @@ if TYPE_CHECKING:
 
 class module_payment_credits(GDO_Module):
 
+    def gdo_admin_links(self):
+        return [GDT_Link('gift_credits').href(self.href('gift_credits')).icon('credits')
+                .text('mt_payment_credits_gift_credits').tooltip('md_payment_credits_gift_credits')]
+
     def gdo_classes(self):
         from gdo.payment_credits.GDO_CreditsOrder import GDO_CreditsOrder
-        return [GDO_CreditsOrder]
+        from gdo.payment_credits.GDO_CreditsGift import GDO_CreditsGift
+        return [GDO_CreditsOrder, GDO_CreditsGift]
 
     def credits_price(self, credits):
         rate = Decimal(str(self.get_config_val('paycreds_rate')))
