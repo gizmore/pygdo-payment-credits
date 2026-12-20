@@ -50,18 +50,22 @@ class gift_credits(MethodForm):
                 db.commit()
                 return self.redirect_msg(module_payment_credits.instance().href('gift_credits'),
                                          'msg_credits_gifted', (amount, user.render_name()))
-            if not user.select().where(user.pk_where()).for_update().exec().fetch_assoc():
-                raise ValueError('Gift recipient no longer exists')
-            setting = GDO_UserSetting.table().get_by_id(user.get_id(), 'credits')
-            if setting is None:
-                setting = GDO_UserSetting.blank({'uset_user': user.get_id(),
-                                                'uset_key': 'credits', 'uset_val': '0'}).insert()
-            setting.increase('uset_val', amount)
-            GDO_CreditsGift.blank({'gift_owner': owner.get_id(), 'gift_key': request_key,
-                                   'gift_recipient': user.get_id(), 'gift_amount': str(amount)}).insert()
+            grant_gift(owner.get_id(), request_key, user, amount)
             db.commit()
         except BaseException:
             db.rollback()
             raise
         return self.redirect_msg(module_payment_credits.instance().href('gift_credits'), 'msg_credits_gifted',
                                  (amount, user.render_name()))
+
+
+def grant_gift(owner_id, key, user, amount):
+    """Caller owns the transaction and locks the gift source."""
+    if not user.select().where(user.pk_where()).for_update().exec().fetch_assoc():
+        raise ValueError('Gift recipient no longer exists')
+    GDO_CreditsGift.blank({'gift_owner': owner_id, 'gift_key': key,
+                           'gift_recipient': user.get_id(), 'gift_amount': str(amount)}).insert()
+    setting = GDO_UserSetting.table().get_by_id(user.get_id(), 'credits')
+    if setting is None:
+        setting = GDO_UserSetting.blank({'uset_user': user.get_id(), 'uset_key': 'credits', 'uset_val': '0'}).insert()
+    setting.increase('uset_val', amount)

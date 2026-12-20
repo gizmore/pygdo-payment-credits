@@ -25,7 +25,8 @@ class module_payment_credits(GDO_Module):
     def gdo_classes(self):
         from gdo.payment_credits.GDO_CreditsOrder import GDO_CreditsOrder
         from gdo.payment_credits.GDO_CreditsGift import GDO_CreditsGift
-        return [GDO_CreditsOrder, GDO_CreditsGift]
+        from gdo.payment_credits.GDO_CreditsCoupon import GDO_CreditsCoupon
+        return [GDO_CreditsOrder, GDO_CreditsGift, GDO_CreditsCoupon]
 
     def credits_price(self, credits):
         rate = Decimal(str(self.get_config_val('paycreds_rate')))
